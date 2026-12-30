@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F5C5C">
+  <title>모임체크 · 모바일 출석</title>
+  <style>
+    :root {
+      --teal-900: #093B3B;
+      --teal-800: #0F5C5C;
+      --teal-700: #147070;
+      --teal-100: #E6F3F3;
+      --teal-50: #F3F9F9;
+      --bg: #F4F8F8;
+      --surface: #FFFFFF;
+      --text: #142424;
+      --muted: #526868;
+      --border: #D7E5E5;
+      --ok-bg: #E7F6F3;
+      --ok-text: #0C5E54;
+      --ok-border: #A7DBD3;
+      --info-bg: #EDF5FF;
+      --info-text: #184990;
+      --info-border: #BCD5FA;
+      --warn-bg: #FFF7E6;
+      --warn-text: #8A4B08;
+      --warn-border: #F5D491;
+      --err-bg: #FEF1F1;
+      --err-text: #A61C1C;
+      --err-border: #F5BABA;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow: 0 12px 32px rgba(15, 92, 92, 0.10), 0 2px 6px rgba(15, 92, 92, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: linear-gradient(180deg, #E8F3F3 0%, var(--bg) 38%, #FFFFFF 100%);
+      color: var(--text);
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 32px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--teal-800) 0%, var(--teal-900) 100%);
+      color: #FFFFFF;
+      padding: 24px 22px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-badge svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .club-name {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.86);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .body {
+      padding: 22px;
+    }
+
+    .event-box {
+      background: var(--teal-50);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .event-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--teal-800);
+      background: var(--teal-100);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .event-title {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+    }
+
+    .event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .meta-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--teal-700);
+      flex-shrink: 0;
+    }
+
+    .remain-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .remain-strong {
+      color: var(--teal-800);
+      font-weight: 700;
+    }
+
+    .section {
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .guide {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--muted);
+      word-break: keep-all;
+    }
+
+    .pin-wrap {
+      margin-bottom: 14px;
+    }
+
+    .pin-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .pin-input {
+      width: 100%;
+      height: 58px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      text-align: center;
+      padding: 0 12px 0 20px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .pin-input:focus {
+      border-color: var(--teal-800);
+      box-shadow: 0 0 0 4px rgba(15, 92, 92, 0.13);
+    }
+
+    .pin-input::placeholder {
+      letter-spacing: 0.1em;
+      font-size: 15px;
+      font-weight: 400;
+      color: #9BB0B0;
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .remember-row input {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--teal-800);
+      cursor: pointer;
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .saved-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--teal-100);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .saved-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--teal-100);
+      color: var(--teal-800);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .saved-name {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .saved-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 54px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--teal-800);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--teal-700);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      background: #9DB8B8;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--teal-50);
+      color: var(--teal-800);
+    }
+
+    .alert {
+      margin-top: 16px;
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 14px;
+      word-break: keep-all;
+      border: 1px solid transparent;
+    }
+
+    .alert-err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .alert-info {
+      background: var(--info-bg);
+      color: var(--info-text);
+      border-color: var(--info-border);
+    }
+
+    .result-box {
+      text-align: center;
+      padding: 12px 6px 6px;
+    }
+
+    .result-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .result-icon.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 2px solid var(--ok-border);
+    }
+
+    .result-icon.already {
+      background: var(--info-bg);
+      color: var(--info-text);
+      border: 2px solid var(--info-border);
+    }
+
+    .result-icon svg {
+      width: 34px;
+      height: 34px;
+    }
+
+    .result-title {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .result-desc {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--muted);
+      word-break: keep-all;
+    }
+
+    .result-time {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--teal-50);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .closed-box {
+      text-align: center;
+      padding: 20px 8px;
+    }
+
+    .closed-title {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .closed-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      word-break: keep-all;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="card" aria-live="polite">
+      <header class="header">
+        <div class="logo-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-name">모임체크</h1>
+          <p id="clubName" class="club-name">모바일 출석 접수</p>
+        </div>
+      </header>
+
+      <div class="body">
+        <div id="loadingView" class="closed-box">
+          <p class="closed-desc">모임 정보를 불러오는 중입니다...</p>
+        </div>
+
+        <div id="closedView" class="closed-box hidden">
+          <h2 class="closed-title">출석 접수가 종료되었습니다</h2>
+          <p id="closedMessage" class="closed-desc">유효 시간이 만료되었거나 접수가 마감되었습니다. 운영진에게 새 QR 코드를 요청해 주세요.</p>
+        </div>
+
+        <div id="activeView" class="hidden">
+          <div class="event-box">
+            <span class="event-label">출석 접수 중</span>
+            <h2 id="eventTitle" class="event-title">모임</h2>
+            <div class="event-meta">
+              <span class="meta-item"><span class="meta-dot"></span><span id="eventDate">-</span></span>
+              <span class="meta-item"><span class="meta-dot"></span><span id="eventTime">-</span></span>
+            </div>
+            <div class="remain-bar">
+              <span>접수 마감까지</span>
+              <span id="remainText" class="remain-strong">확인 중</span>
+            </div>
+          </div>
+
+          <div id="savedMode" class="section hidden">
+            <div class="saved-card">
+              <div class="saved-chip">저장된 기기</div>
+              <p id="savedLabel" class="saved-name">저장된 회원</p>
+              <p class="saved-sub">아래 버튼을 한 번만 누르면 바로 출석됩니다.</p>
+            </div>
+            <button id="oneClickBtn" type="button" class="btn-primary">한 번에 출석하기</button>
+            <button id="forgetBtn" type="button" class="btn-ghost">저장 해제 (6자리 번호 다시 입력)</button>
+          </div>
+
+          <form id="pinForm" class="section hidden" novalidate>
+            <p class="guide">앱 설치 없이 운영진에게 안내받은 <strong>6자리 개인 출석번호</strong>를 입력해 주세요.</p>
+            <div class="pin-wrap">
+              <label for="pinInput" class="pin-label">개인 출석번호 (숫자 6자리)</label>
+              <input
+                id="pinInput"
+                class="pin-input"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="6"
+                autocomplete="one-time-code"
+                placeholder="숫자 6자리 입력"
+                aria-label="개인 출석번호 6자리"
+              >
+            </div>
+            <label id="rememberLabel" class="remember-row">
+              <input id="rememberCheck" type="checkbox" checked>
+              <span>이 기기에 저장하여 다음부터 한 번에 출석하기</span>
+            </label>
+            <button id="pinSubmitBtn" type="submit" class="btn-primary" disabled>출석하기</button>
+          </form>
+
+          <div id="resultView" class="result-box hidden">
+            <div id="resultIcon" class="result-icon ok" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <h3 id="resultTitle" class="result-title">출석이 완료되었습니다</h3>
+            <p id="resultDesc" class="result-desc"></p>
+            <span id="resultTime" class="result-time"></span>
+            <button id="resultForgetBtn" type="button" class="btn-ghost hidden">이 기기 저장 해제하기</button>
+          </div>
+
+          <div id="alertBox" class="alert hidden" role="alert"></div>
+        </div>
+      </div>
+    </section>
+    <p class="footer-note">출석번호는 운영진 회원 관리 화면에서 확인하실 수 있습니다.</p>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'moimcheck_device_v1';
+      var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+      var basePath = window.location.pathname.replace(/\/+$/, '');
+
+      var clubNameEl = document.getElementById('clubName');
+      var loadingView = document.getElementById('loadingView');
+      var closedView = document.getElementById('closedView');
+      var closedMessageEl = document.getElementById('closedMessage');
+      var activeView = document.getElementById('activeView');
+      var eventTitleEl = document.getElementById('eventTitle');
+      var eventDateEl = document.getElementById('eventDate');
+      var eventTimeEl = document.getElementById('eventTime');
+      var remainTextEl = document.getElementById('remainText');
+
+      var savedMode = document.getElementById('savedMode');
+      var savedLabelEl = document.getElementById('savedLabel');
+      var oneClickBtn = document.getElementById('oneClickBtn');
+      var forgetBtn = document.getElementById('forgetBtn');
+
+      var pinForm = document.getElementById('pinForm');
+      var pinInput = document.getElementById('pinInput');
+      var rememberLabel = document.getElementById('rememberLabel');
+      var rememberCheck = document.getElementById('rememberCheck');
+      var pinSubmitBtn = document.getElementById('pinSubmitBtn');
+
+      var resultView = document.getElementById('resultView');
+      var resultIcon = document.getElementById('resultIcon');
+      var resultTitleEl = document.getElementById('resultTitle');
+      var resultDescEl = document.getElementById('resultDesc');
+      var resultTimeEl = document.getElementById('resultTime');
+      var resultForgetBtn = document.getElementById('resultForgetBtn');
+
+      var alertBox = document.getElementById('alertBox');
+
+      var storageAvailable = false;
+      var endsAt = 0;
+      var timerId = null;
+      var submitting = false;
+
+      try {
+        var testKey = '__moim_test__';
+        window.localStorage.setItem(testKey, '1');
+        window.localStorage.removeItem(testKey);
+        storageAvailable = true;
+      } catch (_) {
+        storageAvailable = false;
+      }
+
+      if (!storageAvailable) {
+        rememberCheck.checked = false;
+        rememberLabel.classList.add('hidden');
+      }
+
+      function loadSavedDevice() {
+        if (!storageAvailable) return null;
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.key === 'string' && parsed.key.length >= 32) {
+            return {
+              key: parsed.key,
+              label: typeof parsed.label === 'string' ? parsed.label : ''
+            };
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function saveDevice(key, label) {
+        if (!storageAvailable) return;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            key: key,
+            label: label || ''
+          }));
+        } catch (_) {}
+      }
+
+      function clearSavedDevice() {
+        if (!storageAvailable) return;
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {}
+      }
+
+      function showAlert(message, type) {
+        if (!message) {
+          alertBox.classList.add('hidden');
+          alertBox.textContent = '';
+          return;
+        }
+        alertBox.className = 'alert ' + (type === 'warn' ? 'alert-warn' : type === 'info' ? 'alert-info' : 'alert-err');
+        alertBox.textContent = message;
+      }
+
+      function formatKoreanDate(dateStr) {
+        var parts = String(dateStr || '').split('-');
+        if (parts.length !== 3) return dateStr || '-';
+        var y = Number(parts[0]);
+        var m = Number(parts[1]);
+        var d = Number(parts[2]);
+        if (!y || !m || !d) return dateStr;
+        var dt = new Date(Date.UTC(y, m - 1, d));
+        var wd = WEEKDAYS[dt.getUTCDay()];
+        return y + '년 ' + m + '월 ' + d + '일 (' + wd + ')';
+      }
+
+      function formatNowTime() {
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, '0');
+        var mm = String(now.getMinutes()).padStart(2, '0');
+        var ss = String(now.getSeconds()).padStart(2, '0');
+        return hh + ':' + mm + ':' + ss + ' 확인';
+      }
+
+      function showClosed(msg) {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        loadingView.classList.add('hidden');
+        activeView.classList.add('hidden');
+        closedView.classList.remove('hidden');
+        if (msg) {
+          closedMessageEl.textContent = msg;
+        }
+      }
+
+      function updateRemaining() {
+        if (!endsAt) return;
+        var diffMs = endsAt - Date.now();
+        if (diffMs <= 0) {
+          showClosed('출석 접수 시간이 만료되었습니다. 운영진에게 문의해 주세요.');
+          return;
+        }
+        var totalSec = Math.ceil(diffMs / 1000);
+        var min = Math.floor(totalSec / 60);
+        var sec = totalSec % 60;
+        if (min > 0) {
+          remainTextEl.textContent = min + '분 ' + String(sec).padStart(2, '0') + '초 남음';
+        } else {
+          remainTextEl.textContent = sec + '초 남음';
+        }
+      }
+
+      function renderInputMode() {
+        resultView.classList.add('hidden');
+        var saved = loadSavedDevice();
+        if (saved) {
+          savedLabelEl.textContent = saved.label ? (saved.label + '님') : '저장된 회원';
+          savedMode.classList.remove('hidden');
+          pinForm.classList.add('hidden');
+        } else {
+          savedMode.classList.add('hidden');
+          pinForm.classList.remove('hidden');
+          pinInput.value = '';
+          pinSubmitBtn.disabled = true;
+        }
+      }
+
+      function renderResult(data) {
+        savedMode.classList.add('hidden');
+        pinForm.classList.add('hidden');
+        resultView.classList.remove('hidden');
+        showAlert('');
+
+        var isAlready = data.status === 'already';
+        resultIcon.className = 'result-icon ' + (isAlready ? 'already' : 'ok');
+        resultTitleEl.textContent = isAlready ? '이미 출석 처리되어 있습니다' : '출석이 완료되었습니다';
+        resultDescEl.textContent = data.message || (data.memberName ? (data.memberName + '님의 출석이 확인되었습니다.') : '출석이 정상적으로 기록되었습니다.');
+        resultTimeEl.textContent = formatNowTime();
+
+        if (loadSavedDevice()) {
+          resultForgetBtn.classList.remove('hidden');
+        } else {
+          resultForgetBtn.classList.add('hidden');
+        }
+      }
+
+      function setBusy(busy) {
+        submitting = busy;
+        oneClickBtn.disabled = busy;
+        forgetBtn.disabled = busy;
+        resultForgetBtn.disabled = busy;
+        if (busy) {
+          pinSubmitBtn.disabled = true;
+          oneClickBtn.textContent = '출석 확인 중...';
+          pinSubmitBtn.textContent = '출석 확인 중...';
+        } else {
+          pinSubmitBtn.disabled = !/^\d{6}$/.test(pinInput.value);
+          oneClickBtn.textContent = '한 번에 출석하기';
+          pinSubmitBtn.textContent = '출석하기';
+        }
+      }
+
+      async function forgetCurrentDevice(notifyUser) {
+        var saved = loadSavedDevice();
+        clearSavedDevice();
+        if (saved && saved.key) {
+          try {
+            await fetch(basePath + '/forget', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Moim-Phone': '1'
+              },
+              body: JSON.stringify({ deviceKey: saved.key })
+            });
+          } catch (_) {}
+        }
+        renderInputMode();
+        if (notifyUser) {
+          showAlert('이 기기의 저장 정보를 해제했습니다. 6자리 출석번호를 입력해 주세요.', 'info');
+        }
+      }
+
+      async function submitCheckin(payload) {
+        if (submitting) return;
+        showAlert('');
+        setBusy(true);
+        try {
+          var res = await fetch(basePath + '/checkin', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Moim-Phone': '1'
+            },
+            body: JSON.stringify(payload)
+          });
+
+          var data = {};
+          try {
+            data = await res.json();
+          } catch (_) {
+            data = {};
+          }
+
+          if (res.status === 404 || res.status === 410) {
+            showClosed(data.error || '출석 접수가 종료되었습니다.');
+            return;
+          }
+
+          if (res.ok && data.ok) {
+            if (data.deviceKey) {
+              saveDevice(data.deviceKey, data.memberName || '');
+            } else if (payload.deviceKey && data.memberName) {
+              saveDevice(payload.deviceKey, data.memberName);
+            }
+            renderResult(data);
+            return;
+          }
+
+          if (data.invalidDevice) {
+            clearSavedDevice();
+            renderInputMode();
+            showAlert(data.error || '저장된 기기 정보가 만료되었습니다. 새 6자리 출석번호를 입력해 주세요.', 'warn');
+            return;
+          }
+
+          if (res.status === 409 || data.protected) {
+            showAlert(data.error || '운영진이 이미 별도 상태로 기록한 모임입니다. 운영진에게 문의해 주세요.', 'warn');
+            return;
+          }
+
+          showAlert(data.error || '출석 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.', 'err');
+        } catch (_) {
+          showAlert('네트워크 연결을 확인한 뒤 다시 시도해 주세요.', 'err');
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      pinInput.addEventListener('input', function () {
+        var digits = pinInput.value.replace(/\D/g, '').slice(0, 6);
+        if (pinInput.value !== digits) {
+          pinInput.value = digits;
+        }
+        pinSubmitBtn.disabled = submitting || digits.length !== 6;
+      });
+
+      pinForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var pin = pinInput.value.replace(/\D/g, '');
+        if (pin.length !== 6) {
+          showAlert('6자리 숫자 출석번호를 입력해 주세요.', 'err');
+          return;
+        }
+        submitCheckin({
+          pin: pin,
+          remember: storageAvailable && rememberCheck.checked
+        });
+      });
+
+      oneClickBtn.addEventListener('click', function () {
+        var saved = loadSavedDevice();
+        if (!saved) {
+          renderInputMode();
+          return;
+        }
+        submitCheckin({ deviceKey: saved.key });
+      });
+
+      forgetBtn.addEventListener('click', function () {
+        forgetCurrentDevice(true);
+      });
+
+      resultForgetBtn.addEventListener('click', function () {
+        forgetCurrentDevice(true);
+      });
+
+      async function init() {
+        try {
+          var res = await fetch(basePath + '/info', {
+            method: 'GET',
+            headers: { 'X-Moim-Phone': '1' }
+          });
+          var data = {};
+          try {
+            data = await res.json();
+          } catch (_) {
+            data = {};
+          }
+          if (!res.ok || !data.event) {
+            showClosed(data.error || '유효하지 않거나 종료된 출석 링크입니다.');
+            return;
+          }
+
+          clubNameEl.textContent = data.club ? (data.club + ' · 모바일 출석') : '모바일 출석 접수';
+          eventTitleEl.textContent = data.event.title || '모임';
+          eventDateEl.textContent = formatKoreanDate(data.event.date);
+          eventTimeEl.textContent = data.event.time || '-';
+          endsAt = Number(data.endsAt) || 0;
+
+          loadingView.classList.add('hidden');
+          closedView.classList.add('hidden');
+          activeView.classList.remove('hidden');
+
+          updateRemaining();
+          timerId = setInterval(updateRemaining, 1000);
+          renderInputMode();
+        } catch (_) {
+          showClosed('모임 정보를 불러오지 못했습니다. 같은 Wi-Fi에 연결되어 있는지 확인해 주세요.');
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

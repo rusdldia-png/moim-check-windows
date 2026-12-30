@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png -text
+*.ps1 -text
+*.txt -text
+app/qrcode.js -text
